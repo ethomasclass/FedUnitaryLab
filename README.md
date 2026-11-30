@@ -41,3 +41,7 @@ No build step. Turn on **GitHub Pages** (Settings → Pages → Deploy from bran
 ## Connection to the 4.7 COVID scenarios
 
 Several fictional countries in the existing COVID scenarios activity are real ones in this lab: West Aeroland = France, Caraway = Nigeria, Zamunda = Germany. The real-world notes point this out.
+
+## Art
+
+The images in `assets/` (title background, six crisis scenes, eight country banners) were generated in Google Flow and converted to WebP (about 1.6 MB total). To swap one, replace the file with the same name, for example `assets/pandemic.webp` or `assets/france.webp`.

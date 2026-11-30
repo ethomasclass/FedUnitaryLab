@@ -57,6 +57,7 @@
 
   // ---------- dial SVG ----------
   // positions 1..5 map to angles -100..100 degrees (0 = straight up)
+  const IMG = id => `assets/${id}.webp`;
   const angleFor = n => -100 + (n - 1) * 50;
   function dialSVG(value, interactive) {
     const cx = 130, cy = 130, r = 92;
@@ -78,7 +79,7 @@
       return `M ${x0} ${y0} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`;
     };
     return `<svg class="dial" viewBox="-22 -24 304 238" role="img" aria-label="Centralization dial set to ${value || "nothing yet"}">
-      <defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="var(--unitary)"/><stop offset="1" stop-color="var(--federal)"/></linearGradient></defs>
+      <defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="var(--unitary)"/><stop offset="1" stop-color="var(--federal)"/></linearGradient><radialGradient id="kg" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#4a5576"/><stop offset="1" stop-color="#151b2e"/></radialGradient></defs>
       <path d="${arc(-110, 110)}" class="track"/>
       <path d="${arc(-110, 110)}" class="track-color" stroke="url(#dg)"/>
       ${ticks}
@@ -171,17 +172,19 @@
     const c = country();
     app.innerHTML = `
     <section class="card dossier" style="--cc:${c.color}">
-      <div class="dossier-head">
-        <div class="badge-lg">${esc(c.name.slice(0, 2).toUpperCase())}</div>
-        <div>
-          <p class="eyebrow">Classified briefing · Advisor ${esc(S.name)}</p>
+      <div class="banner tall kenburns" style="background-image:url(${IMG(c.id)})">
+        <div class="banner-text">
+          <span class="stamp">CLASSIFIED</span>
+          <p class="eyebrow">Briefing for Advisor ${esc(S.name)}</p>
           <h1>Your country: ${esc(c.name)}</h1>
           <p class="lead">${esc(c.tagline)}</p>
         </div>
       </div>
+      <div class="inner">
       <p class="instruct">Read every fact below. During each crisis you'll have to <b>cite one of these facts</b> as evidence for your dial setting, and the dossier will stay on screen. Ask yourself: <i>Is ${esc(c.name)} big or small? Diverse or uniform? Are there regions that might want to break away?</i></p>
       ${factsList(c, false)}
       <div class="actions"><button class="btn primary" id="go">Start the briefings</button></div>
+      </div>
     </section>`;
     document.getElementById("go").onclick = () => { S.idx = 0; S.pending = null; S.evidence = null; go("situation"); };
   }
@@ -194,6 +197,7 @@
   }
 
   function screenSituation() {
+    const nx = SITUATIONS[S.idx + 1]; if (nx) { const im = new Image(); im.src = IMG(nx.id); }
     const c = country();
     const sit = SITUATIONS[S.idx];
     const done = S.decisions[S.idx];
@@ -241,18 +245,23 @@
     app.innerHTML = `
     <section class="sit-layout" style="--cc:${c.color}">
       <aside class="card side">
-        <div class="side-head"><div class="badge-sm">${esc(c.name.slice(0, 2).toUpperCase())}</div><div><b>${esc(c.name)}</b><br><small>Dossier ${done ? "" : "· click a fact to cite it"}</small></div></div>
+        <div class="banner side-banner" style="background-image:url(${IMG(c.id)})"><div class="banner-text"><p class="eyebrow">Your country</p><h2>${esc(c.name)}</h2></div></div>
+        ${done ? "" : `<p class="side-hint">Click the fact that drives your decision.</p>`}
         ${done ? "" : meters()}
         ${factsList(c, !done)}
       </aside>
       <article class="card sit">
-        <div class="sit-head">
-          <p class="eyebrow">Crisis ${S.idx + 1} of ${SITUATIONS.length}</p>
-          <div class="pips">${SITUATIONS.map((_, i) => `<span class="${i < S.idx || (i === S.idx && done) ? "done" : i === S.idx ? "cur" : ""}"></span>`).join("")}</div>
+        <div class="banner sit-banner kenburns" style="background-image:url(${IMG(sit.id)})">
+          <div class="sit-top">
+            <span class="alert ${done ? "" : "live"}">${done ? "RESOLVED" : "CRISIS ALERT"}</span>
+            <div class="pips">${SITUATIONS.map((_, i) => `<span class="${i < S.idx || (i === S.idx && done) ? "done" : i === S.idx ? "cur" : ""}"></span>`).join("")}</div>
+          </div>
+          <div class="banner-text"><p class="eyebrow">Crisis ${S.idx + 1} of ${SITUATIONS.length}</p><h2>${esc(sit.title)}</h2></div>
         </div>
-        <h2>${esc(sit.title)}</h2>
-        <p class="bulletin">${esc(sit.bulletin)}</p>
-        ${right}
+        <div class="inner">
+          <p class="bulletin">${esc(sit.bulletin)}</p>
+          ${right}
+        </div>
       </article>
     </section>`;
 
@@ -325,8 +334,10 @@
     if (!warn.length) warn.push(`${esc(c.name)} survived all six crises intact.`);
     app.innerHTML = `
     <section class="card results" style="--cc:${c.color}">
-      <p class="eyebrow">After-action report · ${esc(c.name)}</p>
-      <h1>Your average dial setting: ${a.toFixed(1)}</h1>
+      <div class="banner" style="background-image:url(${IMG(c.id)})"><div class="banner-text">
+        <p class="eyebrow">After-action report · ${esc(c.name)}</p>
+        <h1>Your average dial setting: ${a.toFixed(1)}</h1></div></div>
+      <div class="inner">
       <p class="lead">Based on your choices, you governed ${esc(c.name)} like a <b>${placeLabel(a)}</b> state. ${fits} of 6 decisions were a strong fit.</p>
       ${spectrumHTML(a, false)}
       ${meters()}
@@ -344,6 +355,7 @@
       <div class="actions">
         <button class="btn" id="revealBtn">Reveal the real ${esc(c.name)}</button>
         <button class="btn primary" id="toCheck" hidden>Continue to check questions</button>
+      </div>
       </div>
     </section>`;
     document.getElementById("revealBtn").onclick = e => {
@@ -398,6 +410,8 @@
     app.innerHTML = `
     <section class="cert" style="--cc:${c.color}">
       <div class="cert-inner">
+        <div class="cert-banner" style="background-image:url(${IMG(c.id)})"></div>
+        <div class="cert-body">
         <p class="eyebrow">AP Human Geography 4.7 · Certificate of Completion</p>
         <h1>The Centralization Dial</h1>
         <p class="cert-name">${esc(S.name)}</p>
@@ -415,6 +429,7 @@
         </tbody></table>
         <div class="cert-mc">${CHECK_QUESTIONS.map((q, i) => `<span class="${S.checks[i] === q.answer ? "right" : "wrong"}">Q${i + 1}: ${"ABCD"[S.checks[i]]} ${S.checks[i] === q.answer ? "✓" : "✗"}</span>`).join("")}</div>
         <div class="cert-explain"><b>Explanation:</b> ${esc(S.explain)}</div>
+        </div>
       </div>
       <div class="actions noprint">
         <button class="btn primary" onclick="window.print()">Save as PDF / Print</button>
