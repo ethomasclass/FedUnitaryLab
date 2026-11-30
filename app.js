@@ -301,7 +301,7 @@
           <legend>Turn the dial: who handles this crisis?</legend>
           ${sit.options.map((o, i) => `
             <button class="opt ${val === i + 1 ? "sel" : ""}" data-set="${i + 1}" aria-pressed="${val === i + 1}">
-              <span class="num n${i + 1}">${i + 1}</span><span class="opt-text"><b>${esc(o[0])}</b><span class="opt-steps">${esc(o[1])}</span></span></button>`).join("")}
+              <span class="num n${i + 1}">${i + 1}</span><span class="opt-text"><b>${esc(o[0])}</b><span class="opt-steps">${esc(o[1])}</span>${o[2] ? `<span class="opt-example"><span class="ex-tag">Example rule</span>${esc(o[2])}</span>` : ""}</span></button>`).join("")}
         </fieldset>
         <div class="evidence-q ${S.evidence ? "ok" : ""}">
           <b>Evidence:</b> ${S.evidence ? `You cited <i>${esc(c.facts.find(f => f.id === S.evidence).label)}</i>.` : `Click the fact in your dossier that most influenced your decision.`}

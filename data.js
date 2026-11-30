@@ -3,7 +3,7 @@
 // All lab content lives here so it can be edited without touching app.js
 // Dial: 1 = National decree ... 5 = Every region on its own
 // ideal: [low, high] range of dial settings that fit the country
-// Each option is [headline, practical steps]
+// Each option is [headline, practical steps, example rule]
 // =====================================================================
 
 const DIAL_LABELS = [
@@ -21,15 +21,20 @@ const SITUATIONS = [
     bulletin: "BREAKING: A fast-spreading respiratory virus has been confirmed in three cities. Hospitals in the largest city are filling up, while some rural regions report no cases yet. Leaders must decide who sets the rules on lockdowns, school closures, and masks.",
     options: [
       ["The national government orders the same rules everywhere.",
-       "The capital announces one lockdown date, closes every school, and requires masks in every region. National police and health inspectors enforce the rules. Regions cannot loosen or tighten anything on their own."],
+       "The capital announces one lockdown date, closes every school, and requires masks in every region. National police and health inspectors enforce the rules. Regions cannot loosen or tighten anything on their own.",
+       "\"Starting Monday, all schools nationwide close for 3 weeks. Masks are required in every store, bus, and office. Anyone breaking the rules pays a national fine.\""],
       ["National rules, enforced by regional officials.",
-       "The capital writes the rules and sets the dates. Regional governors and local police carry them out and send daily case reports back to the national health ministry. Regions can choose how to enforce the rules, but not what the rules are."],
+       "The capital writes the rules and sets the dates. Regional governors and local police carry them out and send daily case reports back to the national health ministry. Regions can choose how to enforce the rules, but not what the rules are.",
+       "\"The Health Ministry orders all restaurants to close at 8 p.m. Each regional governor must post police at major markets and report case numbers to the capital by noon every day.\""],
       ["National minimums; regions can go further.",
-       "The capital sets a floor, such as masks in hospitals and limits on large crowds. Regions with many cases can add stricter rules, like closing schools or restaurants. A national agency buys masks and tests and shares them based on need."],
+       "The capital sets a floor, such as masks in hospitals and limits on large crowds. Regions with many cases can add stricter rules, like closing schools or restaurants. A national agency buys masks and tests and shares them based on need.",
+       "\"Nationwide: masks in hospitals and no crowds over 500. Regions with more than 100 new cases a week may also close schools, gyms, or restaurants.\""],
       ["Regions decide; the national government supports them.",
-       "Each regional government writes its own rules for schools, businesses, and masks. The capital sends money, test kits, and supplies when regions ask. National scientists give advice, but regions do not have to follow it."],
+       "Each regional government writes its own rules for schools, businesses, and masks. The capital sends money, test kits, and supplies when regions ask. National scientists give advice, but regions do not have to follow it.",
+       "\"The capital will send 2 million test kits to any region that requests them. Each region sets its own rules on schools, masks, and businesses.\""],
       ["Every region on its own.",
-       "Each region writes its own rules and buys its own masks, tests, and ventilators. There is no national plan and no shared supplies. Regions may compete with each other for the same equipment."]
+       "Each region writes its own rules and buys its own masks, tests, and ventilators. There is no national plan and no shared supplies. Regions may compete with each other for the same equipment.",
+       "\"Northern Region closes all schools; Southern Region keeps them open. Each region must buy its own masks and ventilators on the open market.\""]
     ],
     tooCentral: "Regions with few cases were forced to shut down anyway. Local leaders complained that the capital ignored conditions on the ground.",
     tooRegional: "Regions passed conflicting rules and bid against each other for masks and ventilators. The virus crossed regional lines anyway."
@@ -40,15 +45,20 @@ const SITUATIONS = [
     bulletin: "BREAKING: Parents in several regions are demanding that schools teach in their local language. Business leaders warn that students need a shared national language to find jobs anywhere in the country.",
     options: [
       ["One national language and one curriculum everywhere.",
-       "Every school teaches only in the national language. The national education ministry writes one curriculum and one set of tests for the whole country. Local languages are not taught in public schools."],
+       "Every school teaches only in the national language. The national education ministry writes one curriculum and one set of tests for the whole country. Local languages are not taught in public schools.",
+       "\"All classes in every public school must be taught in the national language. The national exam is given only in the national language.\""],
       ["The national language is required; local languages are electives.",
-       "All core classes are taught in the national language. Regions may offer their local language as an elective, like a foreign language class. National tests are given only in the national language."],
+       "All core classes are taught in the national language. Regions may offer their local language as an elective, like a foreign language class. National tests are given only in the national language.",
+       "\"Math, science, and history are taught in the national language. Schools may offer the local language for up to 3 hours a week as an elective.\""],
       ["The national language plus a regional language.",
-       "Students learn the national language AND a second language chosen by their region. Regions decide how many hours to give each language. National tests check the national language; regional tests check the local one."],
+       "Students learn the national language AND a second language chosen by their region. Regions decide how many hours to give each language. National tests check the national language; regional tests check the local one.",
+       "\"Every student studies the national language and one regional language from 1st grade on. Each region chooses its own second language.\""],
       ["Regions choose the main language of instruction.",
-       "Each region picks the language used for most classes. The national language is still taught as one required subject so students can work anywhere in the country. Regions write their own tests and curriculum."],
+       "Each region picks the language used for most classes. The national language is still taught as one required subject so students can work anywhere in the country. Regions write their own tests and curriculum.",
+       "\"In the Eastern Region, all classes are taught in the regional language. The national language is a required subject for 5 hours a week.\""],
       ["Each region controls its schools completely.",
-       "Regions decide the language, the curriculum, and the tests with no national rules at all. A student who moves to another region may have to start over in a new language. There is no national diploma."]
+       "Regions decide the language, the curriculum, and the tests with no national rules at all. A student who moves to another region may have to start over in a new language. There is no national diploma.",
+       "\"Each region writes its own school laws. The Western Region bans teaching in the national language, and its diplomas are not accepted in other regions.\""]
     ],
     tooCentral: "Minority-language communities protested that their culture was being erased. Support for regional autonomy grew.",
     tooRegional: "Students who moved between regions fell behind, and the country lost a shared language for jobs and government."
@@ -59,15 +69,20 @@ const SITUATIONS = [
     bulletin: "BREAKING: A major earthquake has struck a mountainous region far from the capital. Roads are blocked and thousands are without shelter. Local officials know the terrain, but the national government controls most heavy equipment.",
     options: [
       ["The capital takes full command.",
-       "A national emergency headquarters runs everything: rescue teams, supplies, shelters, and rebuilding. Regional officials wait for orders before acting. All aid money flows through the capital."],
+       "A national emergency headquarters runs everything: rescue teams, supplies, shelters, and rebuilding. Regional officials wait for orders before acting. All aid money flows through the capital.",
+       "\"The National Emergency Command takes control of the quake zone. No regional official may move rescue teams or spend aid money without written approval from the capital.\""],
       ["The national agency leads; regional officials follow its orders.",
-       "The national disaster agency sends a commander to the region. Regional police, firefighters, and local leaders carry out the commander's plan. The capital pays for most of the response."],
+       "The national disaster agency sends a commander to the region. Regional police, firefighters, and local leaders carry out the commander's plan. The capital pays for most of the response.",
+       "\"A national commander will arrive within 24 hours. Regional police and firefighters must report to the commander and follow the national rescue plan.\""],
       ["Shared command between the capital and the region.",
-       "National and regional leaders form one joint team and plan together. The region picks where help goes first because it knows the roads and towns. The capital sends heavy equipment, troops, and money."],
+       "National and regional leaders form one joint team and plan together. The region picks where help goes first because it knows the roads and towns. The capital sends heavy equipment, troops, and money.",
+       "\"A joint team of 3 national and 3 regional leaders will meet twice a day. The region chooses which villages get help first. The capital sends 40 trucks and 6 helicopters.\""],
       ["The region leads; national help comes when asked.",
-       "The regional government runs the rescue and decides where to send teams. When it needs helicopters, troops, or extra money, it asks the capital. National teams then follow the region's plan."],
+       "The regional government runs the rescue and decides where to send teams. When it needs helicopters, troops, or extra money, it asks the capital. National teams then follow the region's plan.",
+       "\"The regional governor directs all rescue work. National army units and 50 million in aid will arrive when the governor formally asks for them.\""],
       ["The region handles it alone.",
-       "The region uses only its own police, hospitals, and budget. The capital does not send teams, equipment, or money. Other regions may help as neighbors, but only if they choose to."]
+       "The region uses only its own police, hospitals, and budget. The capital does not send teams, equipment, or money. Other regions may help as neighbors, but only if they choose to.",
+       "\"The region must use its own emergency budget and rescue crews. No national troops, equipment, or money will be sent.\""]
     ],
     tooCentral: "Orders from the distant capital arrived slowly and did not match conditions on the ground. Locals felt ignored.",
     tooRegional: "The region ran out of equipment and money. Help from the rest of the country came late."
@@ -78,15 +93,20 @@ const SITUATIONS = [
     bulletin: "BREAKING: Troops from a neighboring country have crossed the border and seized a frontier town. Leaders have hours, not weeks, to respond.",
     options: [
       ["The commander-in-chief directs everything.",
-       "The national leader orders the military into action within hours. Every region follows one battle plan and one chain of command. Regions must allow national troops to move freely through their territory."],
+       "The national leader orders the military into action within hours. Every region follows one battle plan and one chain of command. Regions must allow national troops to move freely through their territory.",
+       "\"The President orders all armed forces to the border tonight. Every region must open its roads and railways to national troops.\""],
       ["National military leads; regional police help.",
-       "The national army fights the invasion. Regional police guard bridges, power plants, and airports under national orders. Regional leaders help with evacuations but do not make military decisions."],
+       "The national army fights the invasion. Regional police guard bridges, power plants, and airports under national orders. Regional leaders help with evacuations but do not make military decisions.",
+       "\"The national army will defend the border. Regional police must guard all bridges, power plants, and airports under army command.\""],
       ["National military plus regional militias.",
-       "The national army and regional volunteer forces both fight. Each regional force has its own commander, and they meet with national generals to coordinate. Decisions take longer because more leaders must agree."],
+       "The national army and regional volunteer forces both fight. Each regional force has its own commander, and they meet with national generals to coordinate. Decisions take longer because more leaders must agree.",
+       "\"The national army and the regional militias will each defend their own sectors. Commanders will meet every 48 hours to coordinate.\""],
       ["Border regions raise their own forces.",
-       "The regions closest to the attack recruit and command their own troops. The capital sends money and weapons but does not give orders. Regions far from the border decide for themselves whether to help."],
+       "The regions closest to the attack recruit and command their own troops. The capital sends money and weapons but does not give orders. Regions far from the border decide for themselves whether to help.",
+       "\"The three border regions may recruit and command their own forces. The capital will send funding and weapons but will not give orders.\""],
       ["Each region defends itself.",
-       "Every region has its own army and its own plan. There is no national commander. A region that is not under attack may stay out of the fight completely."]
+       "Every region has its own army and its own plan. There is no national commander. A region that is not under attack may stay out of the fight completely.",
+       "\"Each region is responsible for its own defense. Regions not under attack are not required to send any troops.\""]
     ],
     tooCentral: "",
     tooRegional: "Regional forces failed to coordinate, and the invader exploited the gaps between them."
@@ -97,15 +117,20 @@ const SITUATIONS = [
     bulletin: "BREAKING: Huge oil and gas deposits have been confirmed in a single region. Leaders there say the wealth belongs to the people who live on top of it. Other regions say it belongs to the whole nation.",
     options: [
       ["All revenue goes to the national treasury.",
-       "Every dollar from the oil and gas goes to the capital. The national government decides how to spend it across the whole country, on things like roads, schools, and the military. The producing region gets the same share as everyone else."],
+       "Every dollar from the oil and gas goes to the capital. The national government decides how to spend it across the whole country, on things like roads, schools, and the military. The producing region gets the same share as everyone else.",
+       "\"All oil and gas income goes to the national treasury. The national budget decides how it is spent across all regions.\""],
       ["Mostly national, with a small bonus for the producing region.",
-       "Most of the money goes to the national treasury. The producing region gets a small extra share, maybe 5 percent, to repair damage from drilling. The capital still makes the big spending decisions."],
+       "Most of the money goes to the national treasury. The producing region gets a small extra share, maybe 5 percent, to repair damage from drilling. The capital still makes the big spending decisions.",
+       "\"95% of oil income goes to the national treasury. 5% goes to the producing region to repair roads and land damaged by drilling.\""],
       ["A split: a national pool plus a large guaranteed share.",
-       "The money is divided by law. A large fixed share, such as 30 percent, goes to the producing region, and the rest goes to a national fund shared by all regions. Neither side can change the split without the other agreeing."],
+       "The money is divided by law. A large fixed share, such as 30 percent, goes to the producing region, and the rest goes to a national fund shared by all regions. Neither side can change the split without the other agreeing.",
+       "\"By law, 30% of oil income goes to the producing region. 70% goes into a national fund shared by all regions. Changing the split requires both sides to agree.\""],
       ["The region keeps most of it and pays a fee.",
-       "The producing region collects the money and controls the oil fields. It pays the capital a yearly fee for national services like defense. The rest of the country gets far less."],
+       "The producing region collects the money and controls the oil fields. It pays the capital a yearly fee for national services like defense. The rest of the country gets far less.",
+       "\"The producing region controls the oil fields and collects all income. It pays the capital 15% each year for national services like defense.\""],
       ["The region keeps all of it.",
-       "The producing region owns the oil and every dollar it earns. It pays nothing to the capital or to other regions. It can spend the money however it wants, including on its own police or army."]
+       "The producing region owns the oil and every dollar it earns. It pays nothing to the capital or to other regions. It can spend the money however it wants, including on its own police or army.",
+       "\"The producing region owns 100% of its oil. It pays nothing to the capital or to other regions.\""]
     ],
     tooCentral: "The producing region felt robbed. Protests broke out and calls for independence grew louder.",
     tooRegional: "Other regions saw no benefit. Inequality soared and the rich region began acting like its own country."
@@ -116,15 +141,20 @@ const SITUATIONS = [
     bulletin: "BREAKING: One region wants to make its own criminal laws, legalizing something the rest of the country bans and banning something others allow. Travelers worry they could be arrested just for crossing a regional line.",
     options: [
       ["One national criminal code.",
-       "The same laws apply in every region, written by the national legislature. National courts handle all serious crimes. Crossing from one region to another changes nothing."],
+       "The same laws apply in every region, written by the national legislature. National courts handle all serious crimes. Crossing from one region to another changes nothing.",
+       "\"One Criminal Code applies in every region. Possession of alcohol, drugs, or weapons is judged the same way everywhere.\""],
       ["A national code with minor local rules.",
-       "All crimes are defined by national law. Regions can only set small local rules, like fines for littering or what time stores must close. A traveler will not be arrested for something legal back home."],
+       "All crimes are defined by national law. Regions can only set small local rules, like fines for littering or what time stores must close. A traveler will not be arrested for something legal back home.",
+       "\"The national Criminal Code applies everywhere. Regions may only set local rules, such as fines for littering or store closing times.\""],
       ["National law for serious crimes; regions decide some issues.",
-       "Crimes like murder and theft follow national law everywhere. Regions can make their own rules on a few issues, such as alcohol, gambling, or drugs. Signs at regional borders warn travelers when the rules change."],
+       "Crimes like murder and theft follow national law everywhere. Regions can make their own rules on a few issues, such as alcohol, gambling, or drugs. Signs at regional borders warn travelers when the rules change.",
+       "\"Theft, assault, and murder follow national law. Regions may decide whether alcohol and gambling are legal within their borders.\""],
       ["Regions write most of their own criminal laws.",
-       "Each region writes its own criminal code and runs its own courts. The national government sets only a few limits, such as banning cruel punishments. Something legal in one region can lead to arrest in the next."],
+       "Each region writes its own criminal code and runs its own courts. The national government sets only a few limits, such as banning cruel punishments. Something legal in one region can lead to arrest in the next.",
+       "\"Each region writes its own Criminal Code. The only national limit: no region may use the death penalty. A drug legal in one region may bring 5 years in prison in the next.\""],
       ["Each region writes all of its own laws.",
-       "Regions write every law and run every court with no national limits. Punishments can be very different from region to region. A region could ban things that are a basic right everywhere else."]
+       "Regions write every law and run every court with no national limits. Punishments can be very different from region to region. A region could ban things that are a basic right everywhere else.",
+       "\"Each region writes all of its own laws and runs its own courts. There are no national limits on what a region can ban or how it punishes crimes.\""]
     ],
     tooCentral: "Regions with different values felt the national law ignored them, and resentment toward the capital grew.",
     tooRegional: "Travelers were arrested for things that were legal one region over. Confusion and unequal treatment spread."
