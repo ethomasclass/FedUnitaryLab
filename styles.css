@@ -88,7 +88,8 @@ main { max-width: 1200px; margin: 26px auto 60px; padding: 0 18px; }
 
 /* dial */
 .dial { width: 100%; max-width: 330px; display: block; margin: 0 auto; user-select: none; filter: drop-shadow(0 10px 24px rgba(0,0,0,.5)); }
-.dial:focus { outline: 2px solid var(--amber); outline-offset: 4px; border-radius: 12px; }
+.dial:focus { outline: none; }
+.dial:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; border-radius: 12px; }
 .dial .track { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 16; stroke-linecap: round; }
 .dial .track-color { fill: none; stroke-width: 6; stroke-linecap: round; }
 .dial .tick { stroke: rgba(255,255,255,.25); stroke-width: 3; }
@@ -263,3 +264,18 @@ textarea { width: 100%; }
 }
 .side-banner::after { background: linear-gradient(180deg, rgba(8,13,26,.1) 0%, rgba(8,13,26,.95)); }
 .side-banner .eyebrow { text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+
+/* tactile dial */
+.dial.live { cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.dial.live.dragging { cursor: grabbing; }
+.dial .knob-rot { transition: transform .35s cubic-bezier(.34,1.6,.5,1); }
+.dial.dragging .knob-rot { transition: none; }
+.dial .ridges line { stroke: rgba(255,255,255,.22); stroke-width: 2; stroke-linecap: round; }
+.dial .knob-shadow { fill: rgba(0,0,0,.45); filter: blur(3px); }
+.dial .knob-shine { fill: rgba(255,255,255,.07); pointer-events: none; }
+.dial .knob-num { pointer-events: none; }
+.dial.live:hover .knob-outer { stroke: rgba(242,181,68,.55); }
+.dial.dragging .knob-outer { stroke: var(--amber); stroke-width: 2.5; }
+.dial.dragging .knob { transform: scale(1.03); transform-origin: 130px 130px; }
+.dial .knob { transition: transform .15s; }
+.dial .drag-hint { fill: var(--amber-2); font-family: var(--display); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; animation: blink 1.6s steps(2) infinite; }

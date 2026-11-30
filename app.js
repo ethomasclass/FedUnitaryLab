@@ -78,20 +78,30 @@
       const [x0, y0] = p(a0), [x1, y1] = p(a1);
       return `M ${x0} ${y0} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`;
     };
-    return `<svg class="dial" viewBox="-22 -24 304 238" role="img" aria-label="Centralization dial set to ${value || "nothing yet"}">
+    const ridges = Array.from({ length: 36 }, (_, i) => {
+      const t = (i * 10 - 90) * Math.PI / 180;
+      return `<line x1="${cx + Math.cos(t) * 50}" y1="${cy + Math.sin(t) * 50}" x2="${cx + Math.cos(t) * 57}" y2="${cy + Math.sin(t) * 57}"/>`;
+    }).join("");
+    return `<svg class="dial ${interactive ? "live" : ""}" viewBox="-22 -24 304 238" role="${interactive ? "slider" : "img"}" aria-label="Centralization dial" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${value || ""}">
       <defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="var(--unitary)"/><stop offset="1" stop-color="var(--federal)"/></linearGradient><radialGradient id="kg" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#4a5576"/><stop offset="1" stop-color="#151b2e"/></radialGradient></defs>
       <path d="${arc(-110, 110)}" class="track"/>
       <path d="${arc(-110, 110)}" class="track-color" stroke="url(#dg)"/>
       ${ticks}
       <g class="knob">
+        <circle cx="${cx}" cy="${cy + 4}" r="60" class="knob-shadow"/>
         <circle cx="${cx}" cy="${cy}" r="58" class="knob-outer"/>
-        <circle cx="${cx}" cy="${cy}" r="46" class="knob-inner"/>
-        <g class="pointer" style="transform: rotate(${rot}deg); transform-origin: ${cx}px ${cy}px; opacity:${value ? 1 : .25}">
-          <line x1="${cx}" y1="${cy - 26}" x2="${cx}" y2="${cy - 52}" />
-          <circle cx="${cx}" cy="${cy - 52}" r="5"/>
+        <g class="knob-rot" style="transform: rotate(${rot}deg); transform-origin: ${cx}px ${cy}px">
+          <g class="ridges">${ridges}</g>
+          <circle cx="${cx}" cy="${cy}" r="46" class="knob-inner"/>
+          <g class="pointer" style="opacity:${value ? 1 : .3}">
+            <line x1="${cx}" y1="${cy - 26}" x2="${cx}" y2="${cy - 54}" />
+            <circle cx="${cx}" cy="${cy - 54}" r="5"/>
+          </g>
         </g>
-        <text x="${cx}" y="${cy + 8}" text-anchor="middle" class="knob-num">${value || "?"}</text>
+        <ellipse cx="${cx - 14}" cy="${cy - 22}" rx="30" ry="16" class="knob-shine"/>
+        <text x="${cx}" y="${cy + 9}" text-anchor="middle" class="knob-num">${value || "?"}</text>
       </g>
+      ${interactive && !value ? `<text x="${cx}" y="${cy + 28}" text-anchor="middle" class="drag-hint">drag</text>` : ""}
       <text x="-6" y="206" class="end-lbl">More unitary</text>
       <text x="266" y="206" text-anchor="end" class="end-lbl">More federal</text>
     </svg>`;
@@ -196,6 +206,86 @@
     return { dir: "fit", off: 0 };
   }
 
+  // ---------- tactile dial ----------
+  let audio = null;
+  function detentClick(strong) {
+    try { if (navigator.vibrate) navigator.vibrate(strong ? 14 : 6); } catch (e) {}
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+      o.type = "square"; o.frequency.setValueAtTime(strong ? 1400 : 2200, t);
+      g.gain.setValueAtTime(strong ? .05 : .03, t); g.gain.exponentialRampToValueAtTime(.0001, t + .03);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .035);
+    } catch (e) {}
+  }
+  const nearest = deg => Math.max(1, Math.min(5, Math.round((deg + 100) / 50) + 1));
+
+  function wireDial(c) {
+    const svg = app.querySelector(".dial.live");
+    const rotG = svg.querySelector(".knob-rot");
+    const num = svg.querySelector(".knob-num");
+    let shown = S.pending;
+
+    function paint(n) {
+      svg.querySelectorAll(".tick-hit").forEach((g, i) => g.classList.toggle("on", i + 1 === n));
+      svg.querySelectorAll(".tick").forEach((l, i) => l.classList.toggle("on", i + 1 === n));
+      num.textContent = n || "?";
+      svg.setAttribute("aria-valuenow", n || "");
+      svg.querySelector(".pointer").style.opacity = n ? 1 : .3;
+      const hint = svg.querySelector(".drag-hint"); if (hint) hint.remove();
+      app.querySelectorAll(".opt").forEach((b, i) => { b.classList.toggle("sel", i + 1 === n); b.setAttribute("aria-pressed", i + 1 === n); });
+      document.getElementById("lock").disabled = !(n && S.evidence);
+    }
+    function commit(n, animate) {
+      if (animate) { rotG.style.transform = `rotate(${angleFor(n)}deg)`; }
+      if (n !== S.pending) { S.pending = n; save(); }
+      if (n !== shown) { detentClick(true); shown = n; }
+      paint(n);
+    }
+
+    // drag / click anywhere on the dial
+    const angleAt = e => {
+      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const deg = Math.atan2(p.x - 130, -(p.y - 130)) * 180 / Math.PI;
+      return Math.max(-112, Math.min(112, deg));
+    };
+    let dragging = false, live = shown;
+    svg.addEventListener("pointerdown", e => {
+      e.preventDefault(); dragging = true; svg.setPointerCapture(e.pointerId);
+      svg.classList.add("dragging"); svg.focus({ preventScroll: true });
+      const d = angleAt(e); rotG.style.transform = `rotate(${d}deg)`;
+      live = nearest(d); if (live !== shown) { detentClick(false); } paint(live); shown = live;
+    });
+    svg.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const d = angleAt(e); rotG.style.transform = `rotate(${d}deg)`;
+      const n = nearest(d);
+      if (n !== live) { live = n; detentClick(false); paint(n); }
+    });
+    const end = () => {
+      if (!dragging) return; dragging = false;
+      svg.classList.remove("dragging");
+      shown = live; commit(live, true);
+    };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", end);
+
+    // keyboard
+    svg.tabIndex = 0;
+    svg.addEventListener("keydown", e => {
+      let n = S.pending;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") n = Math.min(5, (n || 2) + 1);
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown") n = Math.max(1, (n || 4) - 1);
+      else if (/^[1-5]$/.test(e.key)) n = +e.key;
+      else return;
+      e.preventDefault(); commit(n, true);
+    });
+
+    // option buttons turn the knob too
+    app.querySelectorAll(".opt").forEach((b, i) => b.onclick = () => commit(i + 1, true));
+  }
+
   function screenSituation() {
     const nx = SITUATIONS[S.idx + 1]; if (nx) { const im = new Image(); im.src = IMG(nx.id); }
     const c = country();
@@ -266,19 +356,11 @@
     </section>`;
 
     if (!done) {
-      app.querySelectorAll("[data-set]").forEach(el => el.onclick = () => { S.pending = +el.dataset.set; save(); screenSituation(); });
+      wireDial(c);
       app.querySelectorAll(".fact-pick").forEach(el => {
         const pick = () => { S.evidence = el.dataset.fact; save(); screenSituation(); };
         el.onclick = pick; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
       });
-      const dial = app.querySelector(".dial");
-      dial.tabIndex = 0;
-      dial.onkeydown = e => {
-        if (e.key === "ArrowRight" || e.key === "ArrowUp") { S.pending = Math.min(5, (S.pending || 2) + 1); }
-        else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { S.pending = Math.max(1, (S.pending || 4) - 1); }
-        else return;
-        e.preventDefault(); save(); screenSituation(); app.querySelector(".dial").focus();
-      };
       document.getElementById("lock").onclick = () => {
         const ev = evaluate(c, sit, S.pending);
         const prevU = S.unity, prevE = S.eff;
