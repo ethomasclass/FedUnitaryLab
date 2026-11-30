@@ -279,3 +279,9 @@ textarea { width: 100%; }
 .dial.dragging .knob { transform: scale(1.03); transform-origin: 130px 130px; }
 .dial .knob { transition: transform .15s; }
 .dial .drag-hint { fill: var(--amber-2); font-family: var(--display); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; animation: blink 1.6s steps(2) infinite; }
+.opt { align-items: flex-start; padding: 12px 14px; }
+.opt .num { margin-top: 1px; }
+.opt-text { display: flex; flex-direction: column; gap: 3px; }
+.opt-text b { font-size: 1rem; }
+.opt-steps { font-size: .9rem; line-height: 1.45; color: #c3cbdb; }
+.opt.sel .opt-steps { color: #e6eaf2; }
