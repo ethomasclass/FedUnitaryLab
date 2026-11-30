@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Key | The Centralization Dial</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .key td, .key th { vertical-align: top; }
+    .key td.rng { font-weight: 800; text-align: center; white-space: nowrap; }
+    .links a { display: inline-block; margin: 3px 8px 3px 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="brand"><div><div class="brand-title">Teacher Key</div><div class="brand-sub">The Centralization Dial · AP Human Geography 4.7</div></div></div></header>
+  <main>
+    <section class="card">
+      <h1>Best-fit dial ranges</h1>
+      <p>Each cell is the range counted as a "strong fit." Settings below the range cost <b>National Unity</b> (scaled by the country's diversity); settings above it cost <b>Effectiveness</b>.</p>
+      <div id="tbl"></div>
+      <h2 style="margin-top:28px">Assign a specific country</h2>
+      <p>Countries are assigned at random. To assign one, give students a link ending in <code>?country=</code> plus the id. Add <code>&amp;reset=1</code> to clear a student's saved progress on that device.</p>
+      <div class="links" id="links"></div>
+      <h2 style="margin-top:28px">Check-question answers</h2>
+      <ol id="ans"></ol>
+    </section>
+  </main>
+  <script src="data.js"></script>
+  <script>
+    const rows = COUNTRIES.map(c => `<tr><th>${c.name}<br><small>${c.actual}</small></th>${SITUATIONS.map(s => {
+      const [lo, hi] = c.ideal[s.id];
+      return `<td class="rng" title="${c.real[s.id].replace(/"/g, '&quot;')}">${lo === hi ? lo : lo + "-" + hi}</td>`;
+    }).join("")}</tr>`).join("");
+    document.getElementById("tbl").innerHTML = `<table class="recap key"><thead><tr><th>Country</th>${SITUATIONS.map(s => `<th>${s.title}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table><p><small>Hover a cell to see the real-world note students get.</small></p>`;
+    const base = location.href.replace(/teacher\.html.*$/, "index.html");
+    document.getElementById("links").innerHTML = COUNTRIES.map(c => `<a href="${base}?country=${c.id}">${c.name} (${c.id})</a>`).join("");
+    document.getElementById("ans").innerHTML = CHECK_QUESTIONS.map(q => `<li>${q.q}<br><b>${"ABCD"[q.answer]}. ${q.choices[q.answer]}</b></li>`).join("");
+  </script>
+</body>
+</html>
